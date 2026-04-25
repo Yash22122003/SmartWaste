@@ -1,0 +1,11 @@
+.env
+*.pyc
+__pycache__/
+*.egg-info/
+.pytest_cache/
+backend/ml/models/
+backend/.env
+node_modules/
+frontend/dist/
+.DS_Store
+*.log
