@@ -1,0 +1,47 @@
+services:
+  # ── Flask Backend ─────────────────────────────────────────────────────────
+  - type: web
+    name: smartwaste-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && cd ml && python train_model.py
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 2 --timeout 120 wsgi:app
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: smartwaste-db
+          property: connectionString
+      - key: MODEL_PATH
+        value: ml/models/waste_classifier.pkl
+      - key: ENCODER_PATH
+        value: ml/models/label_encoder.pkl
+    healthCheckPath: /api/v1/health
+
+  # ── React Frontend ────────────────────────────────────────────────────────
+  - type: web
+    name: smartwaste-ui
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          name: smartwaste-api
+          type: web
+          property: host
+          envVarKey: RENDER_EXTERNAL_URL
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+
+databases:
+  - name: smartwaste-db
+    plan: free
+    databaseName: smartwaste_db
+    user: smartwaste

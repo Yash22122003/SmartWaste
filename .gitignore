@@ -5,6 +5,8 @@ __pycache__/
 .pytest_cache/
 backend/ml/models/
 backend/.env
+backend/instance/
+*.db
 node_modules/
 frontend/dist/
 .DS_Store
